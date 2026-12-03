@@ -1,0 +1,23 @@
+server:
+  address: ${APP_BIND_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8081}
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: "optional:nacos:api-gateway.yaml"
+  cloud:
+    nacos:
+      server-addr: ${NACOS_ADDRESS:127.0.0.1:8848}
+      username: ${NACOS_USERNAME:}
+      password: ${NACOS_PASSWORD:}
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            response-timeout: 55s
+          routes:
+            - id: mall
+              uri: ${MALL_ROUTE_URI:lb://mall-service}
+              predicates:
+                - Path=/api/**,/products/**,/v3/api-docs/**,/swagger-ui/**

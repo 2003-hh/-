@@ -1,0 +1,16 @@
+node_modules/
+dist/
+target/
+.idea/
+.run/
+.trae-html-share-packages/
+__pycache__/
+*.pyc
+*.log
+*.tsbuildinfo
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+.venv/

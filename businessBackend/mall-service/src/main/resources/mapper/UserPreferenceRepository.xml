@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teachdemo.ecommerce.repository.UserPreferenceRepository">
+  <insert id="insert" useGeneratedKeys="true" keyProperty="row.id" keyColumn="id">
+    INSERT INTO `user_preference` (
+      `user_id`,
+      `preferred_categories`,
+      `preferred_delivery`,
+      `budget_min`,
+      `budget_max`,
+      `invoice_required`
+    ) VALUES (
+      #{row.userId},
+      #{row.preferredCategories},
+      #{row.preferredDelivery},
+      #{row.budgetMin},
+      #{row.budgetMax},
+      #{row.invoiceRequired}
+    )
+  </insert>
+
+</mapper>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teachdemo.ecommerce.repository.ProductRepository">
+  <resultMap id="row" type="com.teachdemo.ecommerce.entity.Product">
+    <id property="id" column="id"/>
+    <result property="code" column="code"/>
+    <result property="name" column="name"/>
+    <result property="category" column="category"/>
+    <result property="description" column="description"/>
+    <result property="price" column="price"/>
+    <result property="stock" column="stock"/>
+    <result property="highlights" column="highlights"/>
+    <result property="active" column="active"/>
+    <result property="returnable" column="returnable"/>
+    <result property="afterSaleLimit" column="after_sale_limit"/>
+    <result property="scenarioTags" column="scenario_tags"/>
+  </resultMap>
+
+  <select id="findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase" resultMap="row">
+    SELECT * FROM `product`
+    WHERE LOCATE(LOWER(#{nameKeyword}), LOWER(`name`)) > 0 OR LOCATE(LOWER(#{descriptionKeyword}), LOWER(`description`)) > 0
+    ORDER BY id
+  </select>
+
+  <select id="findById" resultMap="row">
+    SELECT * FROM `product`
+    WHERE id = #{id}
+    ORDER BY id
+  </select>
+
+  <select id="findAll" resultMap="row">
+    SELECT * FROM `product`
+    ORDER BY id
+  </select>
+
+</mapper>

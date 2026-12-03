@@ -1,0 +1,360 @@
+<script setup>
+import { computed, defineAsyncComponent, ref, useTemplateRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import ProductCard from '../ProductCard.vue'
+import HomeGrainient from '../HomeGrainient.vue'
+import SpotlightCard from '../vendor/vue-bits/SpotlightCard.vue'
+import ShinyText from '../vendor/vue-bits/ShinyText.vue'
+import { useStore } from '../store'
+
+const route = useRoute()
+const router = useRouter()
+const store = useStore()
+const AnimatedContent = defineAsyncComponent(() => import('../vendor/vue-bits/AnimatedContent.vue'))
+
+const products = [
+  ['noise-cancelling-earbuds', '降噪蓝牙耳机', '影音数码', 599],
+  ['galaxy-x1-phone', '星河 X1 5G 手机', '手机平板', 2499],
+  ['eye-care-tablet', '云课堂护眼平板', '手机平板', 1899],
+  ['portable-bluetooth-speaker', '便携式蓝牙音箱', '影音数码', 299],
+  ['custom-mechanical-keyboard', '定制机械键盘', '桌面办公', 899],
+  ['gan-fast-charger', '65W GaN 快充充电器', '桌面办公', 199],
+  ['automatic-espresso-machine', '咖啡工坊全自动咖啡机', '生活家电', 1599],
+  ['robot-vacuum-pro', '智能扫拖机器人 Pro', '生活家电', 2999],
+  ['commuter-light-earbuds', '通勤轻量蓝牙耳机', '影音数码', 199],
+].map(([id, name, category, price]) => ({
+  id,
+  name,
+  category,
+  price,
+  image: '/products/' + id + '.png',
+}))
+
+const categories = ['全部分类', '影音数码', '手机平板', '桌面办公', '生活家电', '智能穿戴']
+const category = ref('全部分类')
+const sort = ref('')
+const low = ref(null)
+const high = ref(null)
+const bounds = ref([])
+const filtersOpen = ref(false)
+const priceError = ref(false)
+const quantity = ref(1)
+const message = ref('')
+const page = ref(1)
+
+const query = computed(() => String(route.query.q || '').trim())
+const product = computed(() => products.find(item => item.id === route.params.id))
+const featured = [products[1], products[3], products[4], products[6]]
+const coffeeMachine = featured[3]
+const homeHero = useTemplateRef('homeHero')
+const photoDialog = useTemplateRef('photoDialog')
+const categoryPhotos = new Map(products.map(item => [item.category, item.image]))
+
+watch(homeHero, async (hero, _, onCleanup) => {
+  if (!hero) return
+  let cancelled = false
+  let motion
+  onCleanup(() => {
+    cancelled = true
+    motion?.revert()
+  })
+
+  const { gsap } = await import('gsap')
+  if (cancelled) return
+  motion = gsap.matchMedia()
+  motion.add('(prefers-reduced-motion: no-preference)', () => {
+    const defaults = { duration: 0.43, ease: 'power2.out', clearProps: 'transform,opacity' }
+    gsap.timeline({ defaults })
+        .from('.home-hero-copy h1', { y: 16, opacity: 0.75 })
+        .from('.home-hero-inner img', { y: 16, opacity: 0.86 }, 0.06)
+        .from('.home-hero-copy .btn', { y: 6 }, 0.14)
+  }, hero)
+}, { flush: 'post' })
+
+const searchMatches = computed(() => products.filter(p =>
+  (p.name + p.category).toLowerCase().includes(query.value.toLowerCase())
+))
+const priceHints = computed(() => {
+  const prices = searchMatches.value.map(item => item.price)
+  return prices.length ? [Math.min(...prices), Math.max(...prices)] : []
+})
+const activeFilters = computed(() => {
+  const labels = []
+  const [min, max] = bounds.value
+  if (category.value !== categories[0]) labels.push(category.value)
+  if (min != null && max != null) labels.push(`¥${min}–¥${max}`)
+  else if (min != null) labels.push(`¥${min} 起`)
+  else if (max != null) labels.push(`最高 ¥${max}`)
+  return labels
+})
+
+const matches = computed(() => {
+  const [min, max] = bounds.value
+  const items = searchMatches.value.filter(p =>
+    (category.value === categories[0] || category.value === p.category) &&
+    (min == null || p.price >= min) &&
+    (max == null || p.price <= max)
+  )
+  if (sort.value) {
+    items.sort((a, b) => (a.price - b.price) * (sort.value === 'asc' ? 1 : -1))
+  }
+  return items
+})
+
+watch([category, sort, bounds, query], () => {
+  page.value = 1
+})
+
+function clearFilters() {
+  category.value = categories[0]
+  bounds.value = []
+  low.value = null
+  high.value = null
+  priceError.value = false
+}
+
+function applyFilters() {
+  const min = low.value === '' ? null : low.value
+  const max = high.value === '' ? null : high.value
+  priceError.value = min != null && max != null && min > max
+  if (priceError.value) return
+  bounds.value = [min, max]
+  filtersOpen.value = false
+}
+
+watch(query, () => {
+  clearFilters()
+  filtersOpen.value = false
+})
+
+watch(() => route.params.id, () => {
+  photoDialog.value?.close()
+  quantity.value = 1
+  message.value = ''
+})
+
+function buy(now) {
+  const amount = Math.min(99, Math.max(1, Number(quantity.value) || 1))
+  if (now) {
+    store.purchase = { ...product.value, quantity: amount }
+    router.push('/checkout')
+  } else {
+    store.add(product.value, amount)
+    message.value = '已加入购物车'
+  }
+}
+</script>
+
+<template>
+  <!-- 首页精选 -->
+  <template v-if="route.name === 'home'">
+    <section ref="homeHero" class="home-hero" data-enter>
+      <HomeGrainient />
+      <div class="wrap home-hero-inner">
+        <div class="home-hero-copy">
+          <h1>{{ products[0].name }}</h1>
+          <p>40 dB 主动降噪，32 小时综合续航。</p>
+          <strong class="price">¥{{ products[0].price.toLocaleString() }}</strong>
+          <RouterLink class="btn" :to="'/products/' + products[0].id">看耳机详情</RouterLink>
+        </div>
+        <img :src="products[0].image" alt="白色降噪蓝牙耳机与充电盒" fetchpriority="high">
+      </div>
+    </section>
+
+    <section class="home-selection">
+      <div class="wrap">
+        <div class="between home-selection-heading">
+          <h2><ShinyText text="本期精选" trigger="view" color="#263c33" shine-color="#937649" :speed="0.9" /></h2>
+          <RouterLink to="/products">浏览全部商品　→</RouterLink>
+        </div>
+        <div class="cards home-selection-grid">
+          <SpotlightCard
+            v-for="p in featured.slice(0, 3)"
+            :key="p.id"
+            class-name="home-spotlight"
+            theme="light"
+            spotlight-color="rgba(164, 136, 77, 0.34)"
+            :intensity="0.84"
+            :spotlight-size="280"
+            :grain="0"
+            :flare="false"
+          >
+            <ProductCard :product="p" />
+          </SpotlightCard>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-coffee">
+      <AnimatedContent class-name="coffee-scene" :distance="0" :scale="1.045" :initial-opacity="0.84" :duration="0.85" :threshold="0.04">
+        <img :src="coffeeMachine.image" :alt="coffeeMachine.name">
+      </AnimatedContent>
+      <div class="wrap home-coffee-inner">
+        <div class="home-coffee-copy">
+          <h2>{{ coffeeMachine.name.replace('工坊', '工坊\n') }}</h2>
+          <strong class="price">¥{{ coffeeMachine.price.toLocaleString() }}</strong>
+          <RouterLink class="btn outline" :to="'/products/' + coffeeMachine.id">看咖啡机详情</RouterLink>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <!-- 商品列表 / 搜索结果 -->
+  <template v-else-if="route.name === 'catalog'">
+    <div class="catalog-mast">
+      <h1 class="catalog-title">{{ query ? '“' + query + '”的搜索结果' : '全部商品' }}</h1>
+    </div>
+
+    <div v-if="query && !searchMatches.length" class="tinted panel empty">
+      <h2>没有找到「{{ query }}」</h2>
+      <p>可以换个关键词，或浏览全部商品。</p>
+      <RouterLink class="btn" to="/products">浏览全部商品　→</RouterLink>
+    </div>
+
+    <div v-else class="catalog-layout">
+      <div class="catalog-tools">
+        <p class="catalog-count" role="status">{{ matches.length }} 件商品</p>
+        <button
+          type="button"
+          class="btn outline catalog-filter-toggle"
+          aria-controls="catalog-filters"
+          :aria-expanded="filtersOpen"
+          @click="filtersOpen = !filtersOpen"
+        >{{ filtersOpen ? '收起筛选' : '筛选' }}</button>
+        <select v-model="sort" aria-label="商品排序">
+          <option value="">排序</option>
+          <option value="asc">价格从低到高</option>
+          <option value="desc">价格从高到低</option>
+        </select>
+      </div>
+
+      <aside id="catalog-filters" class="panel filter catalog-filters" :class="{ 'is-open': filtersOpen }">
+        <h3>筛选商品</h3>
+        <hr>
+        <p>商品分类</p>
+        <button
+          v-for="name in categories"
+          :key="name"
+          :class="{ active: category === name }"
+          :aria-pressed="category === name"
+          @click="category = name"
+        >
+          <img v-if="categoryPhotos.has(name)" class="category-photo" :src="categoryPhotos.get(name)" alt="">
+          <span v-else class="category-symbol" aria-hidden="true">{{ name === categories[0] ? '▦' : '◷' }}</span>
+          {{ name }}
+        </button>
+        <hr>
+        <form @submit.prevent="applyFilters">
+          <p>价格区间</p>
+          <div class="range">
+            <label>
+              最低价
+              <input v-model.number="low" type="number" min="0" :placeholder="String(priceHints[0])">
+            </label>
+            <label>
+              最高价
+              <input v-model.number="high" type="number" min="0" :placeholder="String(priceHints[1])">
+            </label>
+          </div>
+          <p v-if="priceError" role="alert">最高价不能低于最低价。</p>
+          <button class="btn outline">应用筛选</button>
+        </form>
+      </aside>
+
+      <div class="catalog-results">
+        <div v-if="activeFilters.length" class="catalog-applied" aria-label="已应用的筛选">
+          <span v-for="label in activeFilters" :key="label" class="badge">{{ label }}</span>
+          <button type="button" class="text-button" @click="clearFilters">清除筛选</button>
+        </div>
+
+        <TransitionGroup name="catalog-item" tag="div" class="cards catalog-grid" :class="{ results: query && matches.length <= 2 }">
+          <ProductCard
+            v-for="p in matches.slice((page - 1) * 8, page * 8)"
+            :key="p.id"
+            :product="p"
+          />
+        </TransitionGroup>
+
+        <p v-if="!matches.length" class="panel">当前筛选条件下没有商品。</p>
+
+        <div v-if="matches.length > 8" class="end">
+          <button v-if="page > 1" class="btn outline" @click="page--">上一页</button>
+          <span>{{ page }} / {{ Math.ceil(matches.length / 8) }}</span>
+          <button v-if="page * 8 < matches.length" class="btn outline" @click="page++">下一页 →</button>
+        </div>
+      </div>
+    </div>
+
+    <template v-if="query && !searchMatches.length">
+      <h2 class="shelf">继续逛逛</h2>
+      <div class="cards">
+        <ProductCard v-for="p in featured" :key="p.id" :product="p" />
+      </div>
+    </template>
+  </template>
+
+  <!-- 商品详情 -->
+  <template v-else-if="product">
+    <p class="crumb">
+      <RouterLink to="/products">全部商品</RouterLink>
+      　/　{{ product.category }}　/　{{ product.name }}
+    </p>
+
+    <div class="detail">
+      <button type="button" class="detail-photo" :aria-label="'放大查看' + product.name" @click="photoDialog.showModal()">
+        <img :src="product.image" :alt="product.name">
+        <span aria-hidden="true">＋</span>
+      </button>
+      <dialog ref="photoDialog" class="photo-dialog" :aria-label="product.name + '大图'" @click.self="photoDialog.close()">
+        <img :src="product.image" :alt="product.name">
+        <button type="button" autofocus class="close-photo" aria-label="关闭大图" @click="photoDialog.close()">×</button>
+      </dialog>
+      <section class="product-info">
+        <small>{{ product.category }}</small>
+        <h1>{{ product.name }}</h1>
+        <p v-if="product === products[0]">适合通勤、差旅和开放办公场景。</p>
+        <strong class="price">¥{{ product.price.toLocaleString() }}</strong>
+
+        <div v-if="product === products[0]" class="spec">
+          <small>主要规格</small>
+          <div>
+            <b>40 dB 主动降噪</b>
+            <b>32 小时续航</b>
+            <b>双设备连接</b>
+          </div>
+        </div>
+
+        <form class="stack" @submit.prevent="buy(true)">
+          <label>
+            购买数量
+            <input v-model.number="quantity" type="number" min="1" max="99" required>
+          </label>
+          <div class="actions">
+            <button type="button" class="btn secondary" @click="buy(false)">加入购物车</button>
+            <button class="btn">立即购买</button>
+          </div>
+        </form>
+        <div class="add-feedback">
+          <output aria-live="polite">{{ message }}</output>
+          <RouterLink v-if="message" to="/cart">查看购物车 →</RouterLink>
+        </div>
+      </section>
+    </div>
+
+    <section class="spec shelf">
+      <h2>商品信息</h2>
+      <div v-if="product === products[0]">
+        <p><b>主动降噪</b><br>40 dB 主动降噪，适合通勤与办公。</p>
+        <p><b>续航与连接</b><br>32 小时综合续航，支持双设备连接。</p>
+        <p><b>退货条件</b><br>配件齐全且不影响二次销售时支持 7 天无理由退货。</p>
+      </div>
+      <p v-else>{{ product.category }} · {{ product.name }}</p>
+    </section>
+  </template>
+
+  <!-- 商品不存在 -->
+  <div v-else class="panel empty">
+    <h1>未找到该商品</h1>
+    <RouterLink class="btn" to="/products">浏览全部商品</RouterLink>
+  </div>
+</template>

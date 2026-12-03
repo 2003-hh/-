@@ -1,0 +1,57 @@
+<script setup>
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useStore } from './store.js'
+
+const route = useRoute()
+const router = useRouter()
+const store = useStore()
+
+const search = ref('')
+
+watch(
+  () => route.query.q,
+  value => {
+    search.value = typeof value === 'string' ? value : ''
+  },
+  { immediate: true }
+)
+</script>
+
+<template>
+  <header class="mast">
+    <div class="wrap top">
+      <RouterLink class="brand" to="/">
+        <span class="mark" aria-hidden="true"></span>见山商城
+      </RouterLink>
+
+      <nav class="site-nav" aria-label="主导航">
+        <RouterLink to="/">首页精选</RouterLink>
+        <RouterLink to="/products">全部商品</RouterLink>
+        <RouterLink to="/orders">我的订单</RouterLink>
+      </nav>
+
+      <form
+        class="search"
+        role="search"
+        @submit.prevent="router.push({ name: 'catalog', query: search.trim() ? { q: search.trim() } : {} })"
+      >
+        <input v-model="search" aria-label="搜索商品" placeholder="搜索商品">
+        <button aria-label="提交搜索">搜索</button>
+      </form>
+
+      <RouterLink to="/cart">购物车<span v-if="store.cartCount"> {{ store.cartCount }}</span></RouterLink>
+      <RouterLink to="/account">我的账户</RouterLink>
+    </div>
+  </header>
+
+  <main :class="route.name === 'home' ? 'home-main' : 'wrap'"><RouterView /></main>
+
+  <footer class="wrap foot">
+    <RouterLink to="/">见山商城</RouterLink>
+    <div>
+      <RouterLink to="/orders/DEMO-0618/support">联系客服</RouterLink>
+      <RouterLink to="/after-sales">配送与售后</RouterLink>
+    </div>
+  </footer>
+</template>

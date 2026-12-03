@@ -1,0 +1,115 @@
+-- Run once to initialize an empty project database.
+CREATE DATABASE IF NOT EXISTS `Ecommerce` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE `Ecommerce`;
+
+CREATE TABLE `after_sale_request` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `amount` decimal(38,2) DEFAULT NULL,
+  `approval_id` varchar(255) DEFAULT NULL,
+  `created_at` datetime(6) DEFAULT NULL,
+  `handling_note` varchar(255) DEFAULT NULL,
+  `order_no` varchar(255) DEFAULT NULL,
+  `reason` varchar(255) DEFAULT NULL,
+  `request_id` varchar(255) NOT NULL,
+  `request_type` varchar(255) DEFAULT NULL,
+  `status` varchar(255) DEFAULT NULL,
+  `updated_at` datetime(6) DEFAULT NULL,
+  `user_confirmed` bit(1) DEFAULT NULL,
+  `user_id` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UK31de4o88qgik8b0s5k0ao2ump` (`request_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `order_header` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `cancel_allowed` bit(1) DEFAULT NULL,
+  `created_at` datetime(6) DEFAULT NULL,
+  `customer_name` varchar(255) DEFAULT NULL,
+  `delivered_at` datetime(6) DEFAULT NULL,
+  `fulfillment_status` varchar(255) DEFAULT NULL,
+  `has_after_sale_request` bit(1) DEFAULT NULL,
+  `logistics_no` varchar(255) DEFAULT NULL,
+  `order_no` varchar(255) NOT NULL,
+  `paid_at` datetime(6) DEFAULT NULL,
+  `payment_status` varchar(255) DEFAULT NULL,
+  `remark` varchar(255) DEFAULT NULL,
+  `shipped_at` datetime(6) DEFAULT NULL,
+  `status` varchar(255) DEFAULT NULL,
+  `total_amount` decimal(38,2) DEFAULT NULL,
+  `user_id` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UK6far9r5vfw0lhiwxuqlfstsj2` (`order_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `order_item` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `product_id` bigint DEFAULT NULL,
+  `product_name` varchar(255) DEFAULT NULL,
+  `quantity` int DEFAULT NULL,
+  `unit_price` decimal(38,2) DEFAULT NULL,
+  `order_id` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_order_item_order_header` (`order_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `product` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `active` bit(1) DEFAULT NULL,
+  `after_sale_limit` varchar(255) DEFAULT NULL,
+  `category` varchar(255) DEFAULT NULL,
+  `code` varchar(255) NOT NULL,
+  `created_at` datetime(6) DEFAULT NULL,
+  `description` varchar(1000) DEFAULT NULL,
+  `highlights` varchar(255) DEFAULT NULL,
+  `image_url` varchar(255) DEFAULT NULL,
+  `name` varchar(255) NOT NULL,
+  `price` decimal(38,2) DEFAULT NULL,
+  `returnable` bit(1) DEFAULT NULL,
+  `scenario_tags` varchar(255) DEFAULT NULL,
+  `stock` int DEFAULT NULL,
+  `updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UKh3w5r1mx6d0e5c6um32dgyjej` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `product_promotion` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `active` bit(1) DEFAULT NULL,
+  `condition_summary` varchar(255) DEFAULT NULL,
+  `discount_summary` varchar(255) DEFAULT NULL,
+  `end_at` datetime(6) DEFAULT NULL,
+  `product_id` bigint NOT NULL,
+  `promotion_name` varchar(255) NOT NULL,
+  `promotion_price` decimal(38,2) DEFAULT NULL,
+  `promotion_type` varchar(255) DEFAULT NULL,
+  `required_member_level` varchar(255) DEFAULT NULL,
+  `start_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `user_preference` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `budget_max` decimal(38,2) DEFAULT NULL,
+  `budget_min` decimal(38,2) DEFAULT NULL,
+  `invoice_required` bit(1) DEFAULT NULL,
+  `preferred_categories` varchar(255) DEFAULT NULL,
+  `preferred_delivery` varchar(255) DEFAULT NULL,
+  `user_id` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UKs5oeayykfc7bpkpdwyrffwcqx` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `user_profile` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `member_level` varchar(255) DEFAULT NULL,
+  `mobile` varchar(255) DEFAULT NULL,
+  `nickname` varchar(255) DEFAULT NULL,
+  `risk_level` varchar(255) DEFAULT NULL,
+  `user_id` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UKebc21hy5j7scdvcjt0jy6xxrv` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+ALTER TABLE order_item ADD CONSTRAINT fk_order_item_order FOREIGN KEY (order_id) REFERENCES order_header(id);
+CREATE INDEX idx_orders_user_created ON order_header (user_id, created_at);
+CREATE INDEX idx_after_sale_order_user ON after_sale_request (order_no, user_id);

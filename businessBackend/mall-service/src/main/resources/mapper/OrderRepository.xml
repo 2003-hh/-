@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teachdemo.ecommerce.repository.OrderRepository">
+  <resultMap id="row" type="com.teachdemo.ecommerce.entity.OrderEntity">
+    <id property="id" column="id"/>
+    <result property="orderNo" column="order_no"/>
+    <result property="customerName" column="customer_name"/>
+    <result property="status" column="status"/>
+    <result property="paymentStatus" column="payment_status"/>
+    <result property="totalAmount" column="total_amount"/>
+    <result property="createdAt" column="created_at"/>
+    <result property="userId" column="user_id"/>
+    <result property="shippedAt" column="shipped_at"/>
+    <result property="deliveredAt" column="delivered_at"/>
+    <result property="hasAfterSaleRequest" column="has_after_sale_request"/>
+    <result property="cancelAllowed" column="cancel_allowed"/>
+    <result property="fulfillmentStatus" column="fulfillment_status"/>
+    <result property="logisticsNo" column="logistics_no"/>
+    <result property="paidAt" column="paid_at"/>
+  </resultMap>
+
+  <select id="findByOrderNo" resultMap="row">
+    SELECT * FROM `order_header`
+    WHERE `order_no` = #{orderNo}
+    ORDER BY id
+  </select>
+
+  <select id="findByUserIdOrderByCreatedAtDesc" resultMap="row">
+    SELECT * FROM `order_header`
+    WHERE `user_id` = #{userId}
+    ORDER BY `created_at` DESC, id DESC
+  </select>
+
+</mapper>
+

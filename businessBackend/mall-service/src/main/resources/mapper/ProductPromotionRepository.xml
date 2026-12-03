@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teachdemo.ecommerce.repository.ProductPromotionRepository">
+  <resultMap id="row" type="com.teachdemo.ecommerce.entity.ProductPromotion">
+    <id property="id" column="id"/>
+    <result property="productId" column="product_id"/>
+    <result property="promotionName" column="promotion_name"/>
+    <result property="promotionType" column="promotion_type"/>
+    <result property="discountSummary" column="discount_summary"/>
+    <result property="promotionPrice" column="promotion_price"/>
+    <result property="requiredMemberLevel" column="required_member_level"/>
+    <result property="conditionSummary" column="condition_summary"/>
+    <result property="startAt" column="start_at"/>
+    <result property="endAt" column="end_at"/>
+  </resultMap>
+
+  <select id="findByProductIdInAndActiveTrue" resultMap="row">
+    SELECT * FROM `product_promotion`
+    WHERE <choose><when test="productIds != null and !productIds.isEmpty()">`product_id` IN <foreach collection="productIds" item="entry" open="(" separator=", " close=")">#{entry}</foreach></when><otherwise>1 = 0</otherwise></choose> AND `active` = TRUE
+    ORDER BY id
+  </select>
+
+</mapper>

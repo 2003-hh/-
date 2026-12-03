@@ -1,0 +1,6 @@
+GET /api/after-sale/requests
+GET /api/course-debug/users/{userId}/order-context
+GET /api/orders/{orderNo}
+GET /api/products
+GET /api/products/{id}
+POST /api/users/demo

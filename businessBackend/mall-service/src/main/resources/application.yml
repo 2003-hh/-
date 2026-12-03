@@ -1,0 +1,29 @@
+server:
+  address: ${APP_BIND_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8082}
+spring:
+  application:
+    name: mall-service
+  config:
+    import: "optional:nacos:mall-service.yaml"
+  cloud:
+    nacos:
+      server-addr: ${NACOS_ADDRESS:127.0.0.1:8848}
+      username: ${NACOS_USERNAME:}
+      password: ${NACOS_PASSWORD:}
+      discovery:
+        ip: ${MALL_ADVERTISE_IP:127.0.0.1}
+  datasource:
+    url: ${MALL_JDBC_URL:jdbc:mysql://127.0.0.1:3306/Ecommerce?connectionTimeZone=Asia/Shanghai}
+    username: ${MALL_DB_USER:xz_mall}
+    password: ${MALL_DB_PASSWORD:}
+  jackson:
+    default-property-inclusion: non_null
+mybatis:
+  mapper-locations: classpath:/mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    local-cache-scope: STATEMENT
+agent:
+  service:
+    auth-token: ${AGENT_SERVICE_AUTH_TOKEN:}
