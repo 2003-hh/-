@@ -9,6 +9,7 @@
   "type": "module",
   "private": true,
   "dependencies": {
+    "embla-carousel-vue": "^8.6.0",
     "gsap": "^3.15.1",
     "pinia": "^4.1.0",
     "vue": "^3.5.46",

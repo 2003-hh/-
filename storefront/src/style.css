@@ -68,6 +68,7 @@ body:has(.home-main){
 .home-selection-heading::after{content:"";flex:1;height:1px;background:#c7c7b8}
 .home-selection-heading a{order:1}
 .home-selection-heading h2{font-size:clamp(29px, 4vw, 48px)}
+.featured-pagination{display:none}
 .home-selection .home-selection-grid{
   grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);
   gap:16px;
@@ -124,9 +125,22 @@ body:has(.home-main){
   .home-coffee-inner{min-height:350px}
 }
 @media(max-width:650px){
-  .home-selection .home-selection-grid{grid-template-columns:1fr;gap:12px}
-  .home-spotlight:first-child{grid-row:auto}
-  .home-spotlight:not(:first-child) .product-photo{aspect-ratio:1.7}
+  .featured-viewport{overflow:hidden}
+  .home-selection .home-selection-grid{display:flex;gap:12px;touch-action:pan-y pinch-zoom}
+  .home-selection .home-spotlight{flex:0 0 84%;min-width:0}
+  .home-spotlight:not(:first-child) .product-card{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;
+    align-items:center;gap:0;padding:0;
+  }
+  .home-spotlight:not(:first-child) .product-photo{grid-column:1/-1;grid-row:1;aspect-ratio:4/3}
+  .home-spotlight:not(:first-child) .product-photo img{object-fit:cover}
+  .home-spotlight:not(:first-child) h3,.home-spotlight:not(:first-child) strong{grid-row:2;margin:0;padding:16px 12px}
+  .home-spotlight:not(:first-child) strong{padding-left:0}
+  .featured-viewport a:focus-visible{outline-offset:-3px}
+  .featured-pagination{display:flex;justify-content:center;margin-top:4px}
+  .featured-pagination button{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;padding:0}
+  .featured-pagination button::after{content:"";width:7px;height:7px;border:1px solid #657566;border-radius:50%}
+  .featured-pagination button[aria-current="true"]::after{background:#34493d}
   .home-selection-heading{gap:12px}
   .home-coffee{display:flex;flex-direction:column-reverse}
   .coffee-scene{position:relative;inset:auto;width:100%;mask-image:linear-gradient(0deg,#000 87%,transparent);margin-top:-12px}
@@ -286,11 +300,29 @@ form .inline{display:flex;align-items:center;gap:7px}
 .catalog-filters>button.active::after{content:"";margin-left:auto;width:6px;height:6px;background:#e3cc98;border-radius:50%}
 .catalog-results{grid-area:results;min-width:0}
 .catalog-grid .product-card{padding-bottom:10px;border-bottom:1px solid var(--line)}
-@media(prefers-reduced-motion:no-preference){
-  .catalog-item-move{transition:transform .28s ease-out}
-  .catalog-item-enter-active{transition:opacity .22s ease-out}
-  .catalog-item-enter-from{opacity:.4}
+.inner-mast{position:relative;isolation:isolate;background:linear-gradient(105deg,#f0efe6,var(--paper) 64%,#eeefe6)}
+.inner-mast::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,#a28856 1px,transparent 1.6px),radial-gradient(circle,#82927a 1.2px,transparent 1.8px);
+  background-size:51px 37px,83px 53px;
+  mask-image:linear-gradient(115deg,transparent 30%,#0004 53%,transparent 66%,#0006);
 }
+@media(prefers-reduced-motion:no-preference){
+  .inner-mast::before{animation:mast-dust 4s ease-out both}
+  .catalog-mast::after,.product-info>small::before{transform-origin:left;animation:draw-rule .42s ease-out both}
+  @supports (animation-timeline:view()){
+    .timeline{position:relative}
+    .timeline::after{
+      content:"";position:absolute;inset:0 auto 0 -2px;width:2px;background:#819579;
+      transform-origin:top;animation:trace-route linear both;
+      animation-timeline:view();animation-range:entry 0% cover 48%;
+    }
+    .timeline li::before{z-index:1}
+  }
+}
+@keyframes mast-dust{from{background-position:-17px 9px,13px -5px}to{background-position:0 0,0 0}}
+@keyframes draw-rule{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
+@keyframes trace-route{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .catalog-applied{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .catalog-applied .text-button{min-height:44px;text-decoration:underline;text-underline-offset:4px}
 

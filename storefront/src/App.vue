@@ -19,7 +19,7 @@ watch(
 </script>
 
 <template>
-  <header class="mast">
+  <header class="mast" :class="{ 'inner-mast': route.name !== 'home' }">
     <div class="wrap top">
       <RouterLink class="brand" to="/">
         <span class="mark" aria-hidden="true"></span>见山商城

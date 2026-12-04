@@ -1,6 +1,7 @@
 <script setup>
 import { computed, defineAsyncComponent, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import emblaCarouselVue from 'embla-carousel-vue'
 import ProductCard from '../ProductCard.vue'
 import HomeGrainient from '../HomeGrainient.vue'
 import SpotlightCard from '../vendor/vue-bits/SpotlightCard.vue'
@@ -46,6 +47,24 @@ const query = computed(() => String(route.query.q || '').trim())
 const product = computed(() => products.find(item => item.id === route.params.id))
 const featured = [products[1], products[3], products[4], products[6]]
 const coffeeMachine = featured[3]
+const selectionProducts = featured.slice(0, 3)
+const [featuredViewport, featuredCarousel] = emblaCarouselVue({
+  active: false,
+  align: 'start',
+  breakpoints: {
+    '(max-width: 650px)': { active: true },
+    '(prefers-reduced-motion: reduce)': { duration: 0 },
+  },
+})
+const featuredIndex = ref(0)
+
+watch(featuredCarousel, (carousel, _, onCleanup) => {
+  if (!carousel) return
+  const updateIndex = () => { featuredIndex.value = carousel.selectedScrollSnap() }
+  updateIndex()
+  carousel.on('select', updateIndex).on('reInit', updateIndex)
+  onCleanup(() => carousel.off('select', updateIndex).off('reInit', updateIndex))
+})
 const homeHero = useTemplateRef('homeHero')
 const photoDialog = useTemplateRef('photoDialog')
 const categoryPhotos = new Map(products.map(item => [item.category, item.image]))
@@ -161,26 +180,39 @@ function buy(now) {
       </div>
     </section>
 
-    <section class="home-selection">
+    <section class="home-selection" aria-labelledby="home-selection-title">
       <div class="wrap">
         <div class="between home-selection-heading">
-          <h2><ShinyText text="本期精选" trigger="view" color="#263c33" shine-color="#937649" :speed="0.9" /></h2>
+          <h2 id="home-selection-title"><ShinyText text="本期精选" trigger="view" color="#263c33" shine-color="#937649" :speed="0.9" /></h2>
           <RouterLink to="/products">浏览全部商品　→</RouterLink>
         </div>
-        <div class="cards home-selection-grid">
-          <SpotlightCard
-            v-for="p in featured.slice(0, 3)"
+        <div id="featured-viewport" ref="featuredViewport" class="featured-viewport">
+          <div class="cards home-selection-grid">
+            <SpotlightCard
+              v-for="p in selectionProducts"
+              :key="p.id"
+              class-name="home-spotlight"
+              theme="light"
+              spotlight-color="rgba(164, 136, 77, 0.34)"
+              :intensity="0.84"
+              :spotlight-size="280"
+              :grain="0"
+              :flare="false"
+            >
+              <ProductCard :product="p" />
+            </SpotlightCard>
+          </div>
+        </div>
+        <div class="featured-pagination" role="group" aria-label="切换精选商品">
+          <button
+            v-for="(p, index) in selectionProducts"
             :key="p.id"
-            class-name="home-spotlight"
-            theme="light"
-            spotlight-color="rgba(164, 136, 77, 0.34)"
-            :intensity="0.84"
-            :spotlight-size="280"
-            :grain="0"
-            :flare="false"
-          >
-            <ProductCard :product="p" />
-          </SpotlightCard>
+            type="button"
+            :aria-label="'查看' + p.name"
+            :aria-current="index === featuredIndex ? 'true' : undefined"
+            aria-controls="featured-viewport"
+            @click="featuredCarousel?.scrollTo(index)"
+          />
         </div>
       </div>
     </section>
@@ -267,13 +299,13 @@ function buy(now) {
           <button type="button" class="text-button" @click="clearFilters">清除筛选</button>
         </div>
 
-        <TransitionGroup name="catalog-item" tag="div" class="cards catalog-grid" :class="{ results: query && matches.length <= 2 }">
+        <div class="cards catalog-grid" :class="{ results: query && matches.length <= 2 }">
           <ProductCard
             v-for="p in matches.slice((page - 1) * 8, page * 8)"
             :key="p.id"
             :product="p"
           />
-        </TransitionGroup>
+        </div>
 
         <p v-if="!matches.length" class="panel">当前筛选条件下没有商品。</p>
 
