@@ -214,6 +214,10 @@ body:has(.home-main){
 .shelf{margin:32px 0 18px}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 19px}
 .crumb{margin:0 0 20px}
+.crumb ol,.crumb li{display:flex;align-items:center;gap:8px}
+.crumb ol{flex-wrap:wrap;list-style:none;padding:0}
+.crumb a{color:var(--ink);display:inline-flex;align-items:center;min-height:28px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.crumb a:hover,.crumb a:focus-visible{text-decoration-color:currentColor}
 .page-title{margin-bottom:34px}
 .crumb+.between:has(+.catalog-layout),.crumb+.between:has(+.empty){margin-bottom:30px}
 .catalog-layout,.account-layout{display:grid;grid-template-columns:228px minmax(0,1fr);gap:30px;align-items:start}

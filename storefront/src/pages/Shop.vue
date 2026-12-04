@@ -3,6 +3,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import emblaCarouselVue from 'embla-carousel-vue'
 import ProductCard from '../ProductCard.vue'
+import Breadcrumbs from '../Breadcrumbs.vue'
 import HomeGrainient from '../HomeGrainient.vue'
 import SpotlightCard from '../vendor/vue-bits/SpotlightCard.vue'
 import ShinyText from '../vendor/vue-bits/ShinyText.vue'
@@ -31,7 +32,7 @@ const products = [
 }))
 
 const categories = ['全部分类', '影音数码', '手机平板', '桌面办公', '生活家电', '智能穿戴']
-const category = ref('全部分类')
+const category = computed(() => categories.includes(route.query.category) ? route.query.category : categories[0])
 const sort = ref('')
 const low = ref(null)
 const high = ref(null)
@@ -152,12 +153,23 @@ watch([category, sort, bounds, query], () => {
   page.value = 1
 })
 
-function clearFilters() {
-  category.value = categories[0]
+function selectCategory(name) {
+  router.replace({
+    name: 'catalog',
+    query: { ...route.query, category: name === categories[0] ? undefined : name },
+  })
+}
+
+function clearPriceFilters() {
   bounds.value = []
   low.value = null
   high.value = null
   priceError.value = false
+}
+
+function clearFilters() {
+  clearPriceFilters()
+  selectCategory(categories[0])
 }
 
 function applyFilters() {
@@ -169,8 +181,9 @@ function applyFilters() {
   filtersOpen.value = false
 }
 
-watch(query, () => {
-  clearFilters()
+watch([query, () => route.name], ([, name]) => {
+  if (name !== 'catalog') return
+  clearPriceFilters()
   filtersOpen.value = false
 })
 
@@ -302,7 +315,7 @@ function buy(now) {
           :key="name"
           :class="{ active: category === name }"
           :aria-pressed="category === name"
-          @click="category = name"
+          @click="selectCategory(name)"
         >
           <img v-if="categoryPhotos.has(name)" class="category-photo" :src="categoryPhotos.get(name)" alt="">
           <span v-else class="category-symbol" aria-hidden="true">{{ name === categories[0] ? '▦' : '◷' }}</span>
@@ -360,10 +373,13 @@ function buy(now) {
 
   <!-- 商品详情 -->
   <template v-else-if="product">
-    <p class="crumb">
-      <RouterLink to="/products">全部商品</RouterLink>
-      　/　{{ product.category }}　/　{{ product.name }}
-    </p>
+    <Breadcrumbs
+      :parents="[
+        ['全部商品', '/products'],
+        [product.category, { name: 'catalog', query: { category: product.category } }],
+      ]"
+      :current="product.name"
+    />
 
     <div class="detail">
       <button type="button" class="detail-photo" :aria-label="'放大查看' + product.name" @click="photoDialog.showModal()">

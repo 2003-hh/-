@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AccountSidebar from '../AccountSidebar.vue'
+import Breadcrumbs from '../Breadcrumbs.vue'
 import { useStore } from '../store'
 
 const route = useRoute()
@@ -60,6 +62,19 @@ const amount = computed(
   () => sale.value?.amount ?? order.value?.total ?? (orderId.value === 'DEMO-0613' ? 199 : 599)
 )
 const eligible = computed(() => order.value?.status === '待发货' || orderId.value === 'DEMO-0621')
+const pageTitles = { request: '申请售后', case: '售后详情', materials: '补充材料', chat: '订单客服' }
+const breadcrumbs = computed(() => {
+  if (['request', 'chat'].includes(route.name)) {
+    const parents = [['我的订单', '/orders']]
+    if (reference.value) parents.push(['订单详情', { name: 'order', params: { id: orderId.value } }])
+    return parents
+  }
+  const parents = [['我的账户', '/account'], ['我的售后', '/after-sales']]
+  if (route.name === 'materials' && sale.value) {
+    parents.push(['售后详情', { name: 'case', params: { id: sale.value.id }, query: route.query }])
+  }
+  return parents
+})
 
 watch(
   () => route.fullPath,
@@ -130,17 +145,11 @@ function send() {
 <template>
   <!-- 售后记录列表 -->
   <template v-if="route.name === 'cases'">
-    <p class="crumb">我的账户　/　我的售后</p>
+    <Breadcrumbs :parents="[['我的账户', '/account']]" current="我的售后" />
     <h1 class="page-title">我的售后</h1>
 
     <div class="account-layout">
-      <aside class="panel filter">
-        <h3>我的账户</h3>
-        <RouterLink to="/account">个人中心</RouterLink>
-        <RouterLink to="/orders">我的订单</RouterLink>
-        <RouterLink to="/after-sales">我的售后</RouterLink>
-        <RouterLink to="/addresses">收货地址</RouterLink>
-      </aside>
+      <AccountSidebar />
 
       <section class="panel">
         <h3>售后记录</h3>
@@ -162,12 +171,10 @@ function send() {
   </template>
 
   <template v-else>
-    <p class="crumb">
-      {{ ['request', 'chat'].includes(route.name) ? '我的订单　/　订单详情' : '我的账户　/　我的售后' }}
-    </p>
+    <Breadcrumbs :parents="breadcrumbs" :current="pageTitles[route.name]" />
 
     <div class="between page-title">
-      <h1>{{ { request: '申请售后', case: '售后详情', materials: '补充材料', chat: '订单客服' }[route.name] }}</h1>
+      <h1>{{ pageTitles[route.name] }}</h1>
       <span v-if="reference">{{ sale ? '售后单号　' + sale.id : '订单号　' + orderId }}</span>
     </div>
 

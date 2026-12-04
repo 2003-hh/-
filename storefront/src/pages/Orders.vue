@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import AccountSidebar from '../AccountSidebar.vue'
+import Breadcrumbs from '../Breadcrumbs.vue'
 import { useStore } from '../store'
 
 const route = useRoute()
@@ -21,6 +23,14 @@ const filtered = computed(() =>
   all.value.filter(item => !route.query.status || item.status === route.query.status)
 )
 const shipped = computed(() => ['待收货', '已完成'].includes(order.value?.status))
+const breadcrumbs = computed(() => {
+  const parents = [['我的账户', '/account']]
+  if (route.name !== 'orders') parents.push(['我的订单', '/orders'])
+  if (route.name === 'logistics' && order.value) {
+    parents.push(['订单详情', { name: 'order', params: { id: order.value.id } }])
+  }
+  return parents
+})
 
 const log = [
   ['运输中', '06 月 19 日 08:42　包裹已到达中转站。'],
@@ -31,25 +41,17 @@ const log = [
 </script>
 
 <template>
-  <p class="crumb">
-    我的账户　/　我的订单
-    <span v-if="route.name !== 'orders'">
-      　/　{{ route.name === 'logistics' ? '物流详情' : '订单详情' }}
-    </span>
-  </p>
+  <Breadcrumbs
+    :parents="breadcrumbs"
+    :current="{ orders: '我的订单', order: '订单详情', logistics: '物流详情' }[route.name]"
+  />
 
   <!-- 订单列表 -->
   <template v-if="route.name === 'orders'">
     <h1 class="page-title">我的订单</h1>
 
     <div class="account-layout">
-      <aside class="panel filter">
-        <h3>我的账户</h3>
-        <RouterLink to="/account">个人中心</RouterLink>
-        <RouterLink to="/orders">我的订单</RouterLink>
-        <RouterLink to="/after-sales">我的售后</RouterLink>
-        <RouterLink to="/addresses">收货地址</RouterLink>
-      </aside>
+      <AccountSidebar />
 
       <section class="panel">
         <nav class="tabs" aria-label="订单状态">

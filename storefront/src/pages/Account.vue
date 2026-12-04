@@ -1,6 +1,8 @@
 <script setup>
 import { computed, reactive, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AccountSidebar from '../AccountSidebar.vue'
+import Breadcrumbs from '../Breadcrumbs.vue'
 import { useStore } from '../store'
 
 const route = useRoute()
@@ -14,17 +16,16 @@ const form = reactive({})
 const error = reactive({ text: '' })
 
 const resume = computed(() => (route.query.next === '/checkout' ? '/checkout' : '/account'))
-const links = [
-  ['/account', '个人中心'],
-  ['/orders', '我的订单'],
-  ['/after-sales', '我的售后'],
-  ['/addresses', '收货地址'],
-  ['/orders/DEMO-0618/support', '订单客服'],
-]
 const titles = { account: '个人中心', addresses: '收货地址', address: '编辑收货地址' }
 const title = computed(() =>
   route.name === 'address' && !route.params.id ? '新增收货地址' : titles[route.name]
 )
+const accountParents = computed(() => {
+  if (route.name === 'account') return [['首页精选', '/']]
+  const parents = [['我的账户', '/account']]
+  if (route.name === 'address') parents.push(['收货地址', '/addresses'])
+  return parents
+})
 
 watch(
   () => route.fullPath,
@@ -130,14 +131,11 @@ function save() {
 
   <!-- 个人中心 / 地址管理 -->
   <template v-else>
-    <p class="crumb">我的账户　/　{{ title }}</p>
+    <Breadcrumbs :parents="accountParents" :current="title" />
     <h1 class="page-title">{{ title }}</h1>
 
     <div class="account-layout">
-      <aside class="panel filter">
-        <h3>我的账户</h3>
-        <RouterLink v-for="[href, label] in links" :key="href" :to="href">{{ label }}</RouterLink>
-      </aside>
+      <AccountSidebar />
 
       <!-- 个人中心 -->
       <div v-if="route.name === 'account'" class="stack">

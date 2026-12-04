@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from '../store'
+import Breadcrumbs from '../Breadcrumbs.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -38,6 +39,14 @@ const status = computed(() => {
 const currentStep = computed(() =>
   route.name === 'result' ? (status.value === 'success' ? 3 : 2) : stepIndexes[route.name]
 )
+const breadcrumbs = computed(() => {
+  const parents = [['首页精选', '/']]
+  if (route.name === 'checkout' && !store.purchase) parents.push(['购物车', '/cart'])
+  if (order.value) {
+    parents.push(['我的订单', '/orders'], ['订单详情', { name: 'order', params: { id: order.value.id } }])
+  }
+  return parents
+})
 
 const payResults = {
   pending: { title: '正在确认支付结果', text: '已返回商城，正在查询支付渠道的结果。' },
@@ -70,7 +79,7 @@ function pay(state) {
 </script>
 
 <template>
-  <p class="crumb">首页精选　/　{{ titles[route.name] }}</p>
+  <Breadcrumbs :parents="breadcrumbs" :current="titles[route.name]" />
 
   <div class="between page-title">
     <h1>{{ titles[route.name] }}</h1>
