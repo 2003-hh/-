@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import emblaCarouselVue from 'embla-carousel-vue'
 import ProductCard from '../ProductCard.vue'
@@ -11,7 +11,6 @@ import { useStore } from '../store'
 const route = useRoute()
 const router = useRouter()
 const store = useStore()
-const AnimatedContent = defineAsyncComponent(() => import('../vendor/vue-bits/AnimatedContent.vue'))
 
 const products = [
   ['noise-cancelling-earbuds', '降噪蓝牙耳机', '影音数码', 599],
@@ -65,12 +64,12 @@ watch(featuredCarousel, (carousel, _, onCleanup) => {
   carousel.on('select', updateIndex).on('reInit', updateIndex)
   onCleanup(() => carousel.off('select', updateIndex).off('reInit', updateIndex))
 })
-const homeHero = useTemplateRef('homeHero')
+const homeCoffee = useTemplateRef('homeCoffee')
 const photoDialog = useTemplateRef('photoDialog')
 const categoryPhotos = new Map(products.map(item => [item.category, item.image]))
 
-watch(homeHero, async (hero, _, onCleanup) => {
-  if (!hero) return
+watch(homeCoffee, async (section, _, onCleanup) => {
+  if (!section) return
   let cancelled = false
   let motion
   onCleanup(() => {
@@ -78,16 +77,23 @@ watch(homeHero, async (hero, _, onCleanup) => {
     motion?.revert()
   })
 
-  const { gsap } = await import('gsap')
+  const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
   if (cancelled) return
+  gsap.registerPlugin(ScrollTrigger)
   motion = gsap.matchMedia()
   motion.add('(prefers-reduced-motion: no-preference)', () => {
-    const defaults = { duration: 0.43, ease: 'power2.out', clearProps: 'transform,opacity' }
-    gsap.timeline({ defaults })
-        .from('.home-hero-copy h1', { y: 16, opacity: 0.75 })
-        .from('.home-hero-inner img', { y: 16, opacity: 0.86 }, 0.06)
-        .from('.home-hero-copy .btn', { y: 6 }, 0.14)
-  }, hero)
+    gsap.fromTo('.coffee-scene img', { y: -7, scale: 1.08 }, {
+      y: 7,
+      scale: 1.08,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: section,
+        start: 'top bottom',
+        end: 'bottom bottom',
+        scrub: true,
+      },
+    })
+  }, section)
 }, { flush: 'post' })
 
 const searchMatches = computed(() => products.filter(p =>
@@ -167,11 +173,11 @@ function buy(now) {
 <template>
   <!-- 首页精选 -->
   <template v-if="route.name === 'home'">
-    <section ref="homeHero" class="home-hero" data-enter>
+    <section class="home-hero" data-enter>
       <HomeGrainient />
       <div class="wrap home-hero-inner">
         <div class="home-hero-copy">
-          <h1>{{ products[0].name }}</h1>
+          <h1><span>{{ products[0].name }}</span></h1>
           <p>40 dB 主动降噪，32 小时综合续航。</p>
           <strong class="price">¥{{ products[0].price.toLocaleString() }}</strong>
           <RouterLink class="btn" :to="'/products/' + products[0].id">看耳机详情</RouterLink>
@@ -199,7 +205,7 @@ function buy(now) {
               :grain="0"
               :flare="false"
             >
-              <ProductCard :product="p" />
+              <ProductCard :product="p" :detail-arrow="p !== selectionProducts[0]" />
             </SpotlightCard>
           </div>
         </div>
@@ -217,10 +223,10 @@ function buy(now) {
       </div>
     </section>
 
-    <section class="home-coffee">
-      <AnimatedContent class-name="coffee-scene" :distance="0" :scale="1.045" :initial-opacity="0.84" :duration="0.85" :threshold="0.04">
+    <section ref="homeCoffee" class="home-coffee">
+      <div class="coffee-scene">
         <img :src="coffeeMachine.image" :alt="coffeeMachine.name">
-      </AnimatedContent>
+      </div>
       <div class="wrap home-coffee-inner">
         <div class="home-coffee-copy">
           <h2>{{ coffeeMachine.name.replace('工坊', '工坊\n') }}</h2>

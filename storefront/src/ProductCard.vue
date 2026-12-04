@@ -1,6 +1,7 @@
 <script setup>
 defineProps({
   product: { type: Object, required: true },
+  detailArrow: Boolean,
 })
 </script>
 
@@ -15,7 +16,9 @@ defineProps({
         >
       </span>
     </span>
-    <h3 :title="product.name">{{ product.name }}</h3>
+    <h3 :title="product.name">
+      {{ product.name }}<span v-if="detailArrow" class="detail-arrow" aria-hidden="true">→</span>
+    </h3>
     <strong>¥{{ product.price.toLocaleString() }}</strong>
   </RouterLink>
 </template>
