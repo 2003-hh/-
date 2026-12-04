@@ -65,6 +65,7 @@ watch(featuredCarousel, (carousel, _, onCleanup) => {
   onCleanup(() => carousel.off('select', updateIndex).off('reInit', updateIndex))
 })
 const homeCoffee = useTemplateRef('homeCoffee')
+const homeSelection = useTemplateRef('homeSelection')
 const photoDialog = useTemplateRef('photoDialog')
 const categoryPhotos = new Map(products.map(item => [item.category, item.image]))
 
@@ -82,7 +83,7 @@ watch(homeCoffee, async (section, _, onCleanup) => {
   gsap.registerPlugin(ScrollTrigger)
   motion = gsap.matchMedia()
   motion.add('(prefers-reduced-motion: no-preference)', () => {
-    gsap.fromTo('.coffee-scene img', { y: -7, scale: 1.08 }, {
+    gsap.fromTo('.coffee-image', { y: -7, scale: 1.08 }, {
       y: 7,
       scale: 1.08,
       ease: 'none',
@@ -94,6 +95,27 @@ watch(homeCoffee, async (section, _, onCleanup) => {
       },
     })
   }, section)
+  motion.add('(min-width: 881px) and (hover: hover) and (prefers-reduced-motion: no-preference)', () => {
+    const selection = homeSelection.value
+    const selectionTrigger = ScrollTrigger.create({
+      trigger: selection,
+      start: 'top 82%',
+      end: 'bottom top',
+      toggleClass: 'selection-in-view',
+    })
+    const steamTrigger = ScrollTrigger.create({
+      trigger: section,
+      start: 'top 90%',
+      end: 'bottom top',
+      toggleClass: 'steam-in-view',
+    })
+    return () => {
+      selectionTrigger.kill()
+      steamTrigger.kill()
+      selection.classList.remove('selection-in-view')
+      section.classList.remove('steam-in-view')
+    }
+  })
 }, { flush: 'post' })
 
 const searchMatches = computed(() => products.filter(p =>
@@ -186,7 +208,7 @@ function buy(now) {
       </div>
     </section>
 
-    <section class="home-selection" aria-labelledby="home-selection-title">
+    <section ref="homeSelection" class="home-selection" aria-labelledby="home-selection-title">
       <div class="wrap">
         <div class="between home-selection-heading">
           <h2 id="home-selection-title"><ShinyText text="本期精选" trigger="view" color="#263c33" shine-color="#937649" :speed="0.9" /></h2>
@@ -225,7 +247,12 @@ function buy(now) {
 
     <section ref="homeCoffee" class="home-coffee">
       <div class="coffee-scene">
-        <img :src="coffeeMachine.image" :alt="coffeeMachine.name">
+        <div class="coffee-frame">
+          <div class="coffee-image">
+            <img :src="coffeeMachine.image" :alt="coffeeMachine.name">
+            <span class="coffee-steam" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+        </div>
       </div>
       <div class="wrap home-coffee-inner">
         <div class="home-coffee-copy">

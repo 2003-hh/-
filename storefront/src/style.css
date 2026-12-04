@@ -107,7 +107,42 @@ body:has(.home-main){
 }
 .home-coffee{position:relative;overflow:hidden;isolation:isolate;background:#e1d7c9;color:#3d322a}
 .coffee-scene{position:absolute;inset:0 0 0 auto;width:69%;z-index:-1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 18%)}
+.coffee-frame,.coffee-image{width:100%;height:100%}
+.coffee-image{position:relative}
 .coffee-scene img{width:100%;height:100%;object-fit:cover;object-position:50% 54%}
+.coffee-steam{display:none}
+@media(min-width:881px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  .selection-in-view .featured-viewport{animation:featured-arrive .52s cubic-bezier(.2,.65,.3,1) both}
+  .coffee-scene{container-type:size}
+  .coffee-frame{
+    position:absolute;left:50%;top:54%;
+    width:max(100cqw, calc(100cqh * 4 / 3));height:max(100cqh, 75cqw);
+    translate:-50% -54%;
+  }
+  .coffee-steam{
+    display:block;position:absolute;left:17.6%;bottom:33.4%;width:7%;height:17%;
+    translate:-50% 0;pointer-events:none;
+  }
+  .coffee-steam i{
+    position:absolute;bottom:0;left:24%;width:52%;height:64%;opacity:0;
+    border-radius:50%;filter:blur(4px);
+    background:radial-gradient(ellipse at 46% 38%,#fff9e9aa,transparent 68%),
+      radial-gradient(ellipse at 62% 66%,#fffaf2b0,transparent 66%);
+  }
+  .steam-in-view .coffee-steam i{animation:coffee-steam-rise 5.7s linear infinite}
+  .steam-in-view .coffee-steam i:nth-child(2){animation-delay:-1.9s;left:32%;height:56%;--steam-drift:9px}
+  .steam-in-view .coffee-steam i:nth-child(3){animation-delay:-3.8s;left:16%;height:73%;--steam-drift:-12px}
+}
+@keyframes featured-arrive{
+  from{opacity:.9;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes coffee-steam-rise{
+  0%{opacity:0;transform:translate(0,33%) scale(.45)}
+  24%{opacity:.65}
+  57%{opacity:.46}
+  100%{opacity:0;transform:translate(var(--steam-drift, 5px),-94%) scale(1.35) rotate(16deg)}
+}
 .home-coffee .btn.outline{background:transparent;border-color:#7a6858;color:inherit}
 .home-coffee-inner{
   display:flex;align-items:center;min-height:clamp(420px,43vw,690px);padding-block:42px;

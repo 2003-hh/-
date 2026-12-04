@@ -5,7 +5,7 @@ const Grainient = defineAsyncComponent(() => import('./vendor/vue-bits/Grainient
 const Particles = defineAsyncComponent(() => import('./vendor/vue-bits/Particles.vue'))
 const animate = ref(false)
 const colors = ['#18251f', '#25372e', '#394a3a', '#2c3327']
-const particleColors = ['#e7dec3', '#a8b99c']
+const particleColors = ['#eee1bb', '#b9bd93', '#f0e9d5']
 let media
 
 function updateMotion() {
@@ -40,11 +40,11 @@ onUnmounted(() => media?.removeEventListener('change', updateMotion))
       v-if="animate"
       class="home-grainient-particles"
       :particle-colors="particleColors"
-      :particle-count="44"
-      :particle-base-size="70"
+      :particle-count="64"
+      :particle-base-size="75"
       :pixel-ratio="0.75"
-      :speed="0.07"
-      :opacity="0.42"
+      :speed="0.16"
+      :opacity="0.59"
       :twinkle="0"
       :move-particles-on-hover="false"
       :click-burst="false"
@@ -66,5 +66,6 @@ onUnmounted(() => media?.removeEventListener('change', updateMotion))
 .home-grainient > .home-grainient-particles {
   position: absolute;
   inset: 0;
+  mask-image: radial-gradient(ellipse at 52% 42%, #000 12%, #000c 56%, #0003 100%);
 }
 </style>
